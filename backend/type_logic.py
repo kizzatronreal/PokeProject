@@ -190,7 +190,7 @@ def simulate_adding_pokemon(multiplier_dict, weakest_team_types):
     for i, (type_name, multiplier) in enumerate(weakest_team_types):
         pokemon_value = multiplier_dict.get(type_name, float("inf"))
         if (i == 0) and (pokemon_value < 1):
-            sum -= 0.25
+            sum -= 0.2
         if (i == 1) and (pokemon_value < 1):
             sum -= 0.1
         sum += pokemon_value
@@ -211,7 +211,7 @@ def get_pokemon_recommendations(weakest_team_types, pokemon_dicts, team):
                 pokemon_score = should_be_added[1]
                 recommendations.append([pokemon, pokemon_score])
     sorted_list = sorted(recommendations, key=lambda item: item[1])
-    return sorted_list
+    return sorted_list[0:20]
 
 def format_pokemon_recommendations(recommendations, pokemon_dicts):
     new_dict = dict()
