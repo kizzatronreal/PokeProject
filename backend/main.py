@@ -66,7 +66,7 @@ def read_all_pokemon_names():
     return {"names": all_pokemon_names}
 
 @app.get("/api/team/analyze")
-def test_pokemon_teams(names: Annotated[list[PokemonName], Query()]):
+def analyze_pokemon_types(names: Annotated[list[PokemonName], Query()]):
     try:
         query_items = {}
         add_pokemon_names_to_dict(query_items, names)
@@ -77,7 +77,7 @@ def test_pokemon_teams(names: Annotated[list[PokemonName], Query()]):
     return query_items
 
 @app.get("/api/team/recommendations")
-def test_pokemon_teams(names: Annotated[list[PokemonName], Query()], request: Request):
+def read_pokemon_recommendations(names: Annotated[list[PokemonName], Query()], request: Request):
     try:
         query_items = {}
         team = {}
