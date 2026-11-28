@@ -10,16 +10,16 @@ userPokemon.addEventListener("keydown", async function(event) {
     if (event.key === "Enter") {
         const added = await render.pokemonHandler(this.value)
         render.updateTeamAnalysis();
+        render.renderPokemonRecommendations();
     }
 })
 
 userPokemonBtn.addEventListener("click", async function() {
     const pokemonName = userPokemon.value;
     const added = await render.pokemonHandler(pokemonName);
+    const test = await render.pokemonRecommendations(team);
     render.updateTeamAnalysis();
-    console.log(team)
-
-
+    render.renderPokemonRecommendations();
 });
 
 
@@ -33,7 +33,7 @@ export function deleteButton(btn){
         team = updatedTeam;
         render.renderTeam(team);
         render.updateTeamAnalysis();
-        console.log("WORKING!")
+        render.renderPokemonRecommendations();
     })
 }
 
