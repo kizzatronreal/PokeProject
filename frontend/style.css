@@ -19,6 +19,16 @@
   overflow-x: auto;
 }
 
+#team-info {
+  padding-top: 1%;
+  padding-bottom: 1%;
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+}
+
 .card {
   width: 30%; 
   padding: 1rem; 
@@ -38,3 +48,11 @@
 }
 
 
+#recommendations {
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  overflow-x: auto;
+}
