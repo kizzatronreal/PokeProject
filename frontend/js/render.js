@@ -202,6 +202,10 @@ export function populateDataList(){
 
 export function renderPokemonRecommendations(){
     const container = document.getElementById("recommendations");
+    if (team.length === 0 || team === undefined){
+        container.replaceChildren();
+        return;
+    }
     container.replaceChildren()
     const header = document.createElement("h1");
     header.innerText = "Your Team's Defensive Recommendations";
