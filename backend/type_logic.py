@@ -32,7 +32,7 @@ def fetch_pokemon_from_types(type1, type2):
 def fetch_all_pokemon_info():
     with closing(sqlite3.connect(db_path)) as conn:
         cur = conn.cursor()
-        cur.execute("SELECT name, type1, type2, id FROM pokemon")
+        cur.execute("SELECT name, type1, type2, id, total_base_stat FROM pokemon")
         return cur.fetchall()
 
 def get_pokemon(name):
@@ -53,20 +53,24 @@ def get_pokemon(name):
                 raise PokemonNotFound("Name validation errror", 422)
             raise PokemonNotFound("Something went wrong", req.status_code)
 
-
         data = req.json()
         type1, type2 = break_down_typings(get_pokemon_types(data["types"]))
-        
-        save_to_pokemon_db(conn, get_pokemon_name_from_json(data), get_pokemon_id_from_json(data), type1, type2)
-
+        base_stats = get_base_stats(data["stats"])
+        save_to_pokemon_db(conn, get_pokemon_name_from_json(data), get_pokemon_id_from_json(data), type1, type2, base_stats)
         return type1, type2
 
-def save_to_pokemon_db(conn, name, id, type1, type2):
+def save_to_pokemon_db(conn, name, id, type1, type2, stats):
     cur = conn.cursor()
-    cur.execute("INSERT INTO pokemon VALUES (?, ?, ?, ?)", (name, id, type1, type2))
+    cur.execute("INSERT INTO pokemon VALUES (?, ?, ?, ?, ?)", (name, id, type1, type2, stats))
     conn.commit()
 
-        
+def get_base_stats(stat_info):
+    total_stats = 0
+    for stat in stat_info:
+        for category, stat_val in stat.items():
+            if category != "base_stat": break
+            total_stats += stat_val
+    return total_stats
 
 #get_pokemon_types as param
 def break_down_typings(typelist):
@@ -172,8 +176,8 @@ def calculate_team_weakness(team):
 def create_all_type_dicts():
     pokemonArr = fetch_all_pokemon_info()
     new_dict = {}
-    for pokemon, type1, type2, id in pokemonArr:
-        new_dict[pokemon] = {"defensive_chart": calculate_typings(get_type_information_no_db((type1, type2))), "id": id, "types": [type1, type2]}
+    for pokemon, type1, type2, id, base_stat in pokemonArr:
+        new_dict[pokemon] = {"defensive_chart": calculate_typings(get_type_information_no_db((type1, type2))), "total_base_stat": base_stat, "id": id, "types": [type1, type2]}
     return new_dict
 
 def get_weakest_types(team_weakness, team):
@@ -185,17 +189,17 @@ def get_weakest_types(team_weakness, team):
     return sorted_list
 
 
-def simulate_adding_pokemon(multiplier_dict, weakest_team_types):
-    sum = 0
-    for i, (type_name, multiplier) in enumerate(weakest_team_types):
-        pokemon_value = multiplier_dict.get(type_name, float("inf"))
-        if (i == 0) and (pokemon_value < 1):
-            sum -= 0.2
-        if (i == 1) and (pokemon_value < 1):
-            sum -= 0.1
-        sum += pokemon_value
-    if sum < len(weakest_team_types):
-        return (True, sum)
+def simulate_adding_pokemon(multiplier_dict, team_weakness, team_size):
+    score = 0
+    baseline = 0
+    for type_name, team_sum in team_weakness.items():
+        pokemon_value = multiplier_dict[type_name]
+        excess = team_sum - team_size
+        baseline += max(0, excess)
+        new_excess = excess + (pokemon_value - 1)
+        score += max(0, new_excess)
+    if score < baseline:
+        return (True, score)
     return False
 
 def get_pokemon_recommendations(weakest_team_types, pokemon_dicts, team):
@@ -204,24 +208,27 @@ def get_pokemon_recommendations(weakest_team_types, pokemon_dicts, team):
         if pokemon in team:
             continue
         for key, multipliers in pokemonInfo.items():
-            if key == "id" or key == "types":
+            if key != "defensive_chart":
                 break
-            should_be_added = simulate_adding_pokemon(multipliers, weakest_team_types)
+            if pokemon_dicts[pokemon]["total_base_stat"] < 450:
+                break
+            should_be_added = simulate_adding_pokemon(multipliers, weakest_team_types, len(team))
             if should_be_added:
                 pokemon_score = should_be_added[1]
                 recommendations.append([pokemon, pokemon_score])
     sorted_list = sorted(recommendations, key=lambda item: item[1])
-    return sorted_list[0:20]
+    return sorted_list[0:40]
 
 def format_pokemon_recommendations(recommendations, pokemon_dicts):
     new_dict = dict()
     for pokemon, score in recommendations:
-        new_dict[pokemon] = {"score": score, "id": pokemon_dicts.get(pokemon, {}).get("id", None), "types": pokemon_dicts.get(pokemon, {}).get("types", None)}
+        new_dict[pokemon] = {"score": score, "id": pokemon_dicts.get(pokemon, {}).get("id", None), "types": pokemon_dicts.get(pokemon, {}).get("types", None), "total_base_stat": pokemon_dicts[pokemon]["total_base_stat"]}
     return new_dict
 
 if __name__ == "__main__":
-    test = calculate_typings(get_type_information_no_db(get_pokemon("charizard")))
-    print("BREAK")
+    test = get_pokemon("squirtle")
+    print(test)
+
 
     
 
