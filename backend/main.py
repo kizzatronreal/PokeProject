@@ -83,8 +83,7 @@ def read_pokemon_recommendations(names: Annotated[list[PokemonName], Query()], r
         team = {}
         add_pokemon_names_to_dict(team, names)
         team_weaknesses = tl.calculate_team_weakness(team)
-        weakest_types = tl.get_weakest_types(team_weaknesses, names)
-        pokemon_recommendations = tl.get_pokemon_recommendations(weakest_types, request.app.state.all_pokemon_multipliers, names)
+        pokemon_recommendations = tl.get_pokemon_recommendations(team_weaknesses, request.app.state.all_pokemon_multipliers, names)
     except tl.PokemonNotFound as e:
         raise HTTPException(status_code = e.error_code, detail = e.message)
     query_items["recommendations"] = tl.format_pokemon_recommendations(pokemon_recommendations, request.app.state.all_pokemon_multipliers)
