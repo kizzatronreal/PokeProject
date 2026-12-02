@@ -36,15 +36,25 @@ def create_type_sheet():
 def create_pokemon_table():
     with closing(sqlite3.connect(db_path)) as conn:
         cur = conn.cursor()
-        cur.execute("CREATE TABLE IF NOT EXISTS pokemon (name TEXT PRIMARY KEY, id INT NOT NULL UNIQUE, type1 TEXT, type2 TEXT)")
+        cur.execute("CREATE TABLE IF NOT EXISTS pokemon (name TEXT PRIMARY KEY, id INT NOT NULL UNIQUE, type1 TEXT, type2 TEXT, total_base_stat INT)")
 
 
-#you don't need to run this if you don't want to, as the get_pokemon() in type_logic.py implements lazy caching
 def add_pokemon_to_db():
-    with open(pokemon_db_csv_path, newline="") as f, closing(sqlite3.connect(db_path)) as conn:
-        rows = [(r["name"], int(r["id"]), r["type1"], r["type2"] or None)
-        for r in csv.DictReader(f)]
-        conn.executemany("INSERT OR IGNORE INTO pokemon VALUES (?, ?, ?, ?)", rows)
+    with open(pokemon_db_csv_path, newline="", encoding="utf-8") as f, closing(sqlite3.connect(db_path)) as conn:
+        rows = [
+            (
+                r["name"],
+                int(r["id"]),
+                r["type1"] or None,
+                r["type2"] or None,
+                int(r["total_base_stat"]) if r.get("total_base_stat") else None,
+            )
+            for r in csv.DictReader(f)
+        ]
+        conn.executemany(
+            "INSERT OR IGNORE INTO pokemon (name, id, type1, type2, total_base_stat) VALUES (?, ?, ?, ?, ?)",
+            rows,
+        )
         conn.commit()
     
 
