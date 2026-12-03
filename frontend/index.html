@@ -13,11 +13,15 @@
     <title>Poke Project</title>
 </head>
 <body>
-    <h1>PokeProject - Team Analyzer</h1>
-    <input type="text" id="userpokemon" placeholder="Type Pokemon name here!" list="suggestions">
+    <header class="container text-center py-4 mb-3 border-bottom">
+    <h1 class="mb-3">PokeProject - Team Analyzer</h1>
+    <div class="input-group mx-auto search-bar">
+        <input type="text" class="form-control" id="userpokemon" placeholder="Type Pokemon name here!" list="suggestions">
+        <button class="btn btn-primary" id="userbtn">Add Pokemon</button>
+    </div>
     <datalist id="suggestions"></datalist>
-    <button class="btn btn-primary" id="userbtn">Add Pokemon</button>
-    <p role="alert" id="error-pokemon" hidden></p>
+    <p class="text-danger mt-2 mb-0" role="alert" id="error-pokemon" hidden></p>
+    </header>
     <div id="team">
     
     </div>
