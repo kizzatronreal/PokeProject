@@ -189,7 +189,7 @@ def get_weakest_types(team_weakness, team):
     return sorted_list
 
 
-def simulate_adding_pokemon(multiplier_dict, team_weakness, team_size, base_stats):
+def simulate_adding_pokemon(multiplier_dict, team_weakness, team_size):
     score = 0
     baseline = 0
     for type_name, team_sum in team_weakness.items():
@@ -199,8 +199,7 @@ def simulate_adding_pokemon(multiplier_dict, team_weakness, team_size, base_stat
         new_excess = excess + (pokemon_value - 1)
         score += max(0, new_excess)
     if score < baseline:
-        new_score = score - round((base_stats / 450), 2)
-        return (True, round(new_score, 2))
+        return (True, score)
     return False
 
 def get_pokemon_recommendations(weakest_team_types, pokemon_dicts, team):
@@ -216,17 +215,17 @@ def get_pokemon_recommendations(weakest_team_types, pokemon_dicts, team):
             pokemon_stats = pokemon_dicts[pokemon]["total_base_stat"]
             if pokemon_stats < 450:
                 break
-            should_be_added = simulate_adding_pokemon(multipliers, weakest_team_types, len(team), pokemon_stats)
+            should_be_added = simulate_adding_pokemon(multipliers, weakest_team_types, len(team))
             if should_be_added:
                 pokemon_score = should_be_added[1]
-                recommendations.append([pokemon, pokemon_score])
-    sorted_list = sorted(recommendations, key=lambda item: item[1])
+                recommendations.append([pokemon, pokemon_score, pokemon_stats])
+    sorted_list = sorted(recommendations, key=lambda item: (item[1], -item[2]))
     return sorted_list[0:60]
 
 def format_pokemon_recommendations(recommendations, pokemon_dicts):
     new_dict = dict()
-    for pokemon, score in recommendations:
-        new_dict[pokemon] = {"score": score, "id": pokemon_dicts.get(pokemon, {}).get("id", None), "types": pokemon_dicts.get(pokemon, {}).get("types", None), "total_base_stat": pokemon_dicts[pokemon]["total_base_stat"]}
+    for pokemon, score, base_stats in recommendations:
+        new_dict[pokemon] = {"score": score, "id": pokemon_dicts.get(pokemon, {}).get("id", None), "types": pokemon_dicts.get(pokemon, {}).get("types", None), "total_base_stat": base_stats}
     return new_dict
 
 if __name__ == "__main__":
