@@ -1,13 +1,56 @@
+body {
+  background-color: #121417;
+  color: #f1f3f5;
+}
+
+header {
+  border-color: #2c3036 !important;
+}
+
+.search-bar {
+  max-width: 480px;
+}
+
+.form-control {
+  background-color: #1e2228;
+  color: #f1f3f5;
+  border: 1px solid #383e47;
+}
+
+.form-control::placeholder {
+  color: #8b949e;
+}
+
+.form-control:focus {
+  background-color: #1e2228;
+  color: #f1f3f5;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 0.25rem rgba(59, 130, 246, 0.25);
+}
 
 .multipliers {
   table-layout: fixed;
+  width: 100%;
   margin-inline: auto;
-  
+}
+
+.multipliers th {
+  width: calc(100% / 9);
+  padding: 2px 1px;
+  text-align: center;
+  color: #e2e6ea;
+}
+
+.effectiveness {
+  font-size: 0.85rem;
+  white-space: nowrap;
 }
 
 .type-image {
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
+  max-width: 100%;
+  object-fit: contain;
 }
 
 #team {
@@ -15,8 +58,10 @@
   flex-wrap: wrap;
   gap: 1rem;
   justify-content: center;
-  align-items: center;
-  overflow-x: auto;
+  align-items: stretch;
+  max-width: 1160px;
+  margin-inline: auto;
+  padding: 1rem;
 }
 
 #team-info {
@@ -24,35 +69,70 @@
   padding-bottom: 1%;
   display: flex;
   flex-direction: column;
-  flex-wrap: wrap;
   justify-content: center;
   align-items: center;
 }
 
 .card {
-  width: 30%; 
-  padding: 1rem; 
-  border: 1px solid #ccc; 
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); 
+  background-color: #1e2228;
+  color: #f1f3f5;
+  padding: 1rem;
+  border: 1px solid #2e343d;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  text-align: center;
 }
 
-.multipliers th {
-  width: 5px;
+#team .card {
+  flex: 0 1 360px;
+  width: 100%;
 }
 
 .card-img-top {
   display: block;
-  width: 40%;
-  height: 50%;
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
   align-self: center;
+  margin-bottom: 0.5rem;
 }
 
+.delete {
+  background-color: #dc3545;
+  color: #fff;
+  border: none;
+  border-radius: 0.375rem;
+  padding: 0.375rem 0.75rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.delete:hover {
+  background-color: #bb2d3b;
+}
 
 #recommendations {
   display: flex;
-  flex-wrap: wrap;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  overflow-x: auto;
+  padding: 1rem;
+}
+
+#recommendations h3 {
+  color: #9ca3af;
+}
+
+.recommendation-list {
+  width: 100%;
+  max-width: 1100px;
+  margin-inline: 0;
+  justify-content: center;
+}
+
+#recommendations .card {
+  width: 100%;
+}
+
+#recommendations .badge {
+  margin: 0 0.2rem;
 }
