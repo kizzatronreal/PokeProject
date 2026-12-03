@@ -91,30 +91,19 @@ export function createPokemonTypingTable(pData) {
     return [table1, table2];
 }
 
-function checkForAnimatedSprite(src){
-    return new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => resolve(true);
-        img.onerror = () => resolve(false);
-
-        img.src = src
-    })
-}
-
-
 
 export function createPokemonCard(pData){
     const card = document.createElement("div");
     card.classList.add("card");
     const img = document.createElement("img");
     img.classList.add("card-img-top");
-    checkForAnimatedSprite(`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/${pData.id}.gif`).then(isValid => {
-        if (isValid){
-            img.src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/${pData.id}.gif`
-        } else {
-            img.src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pData.id}.png`
-        }
-    })
+
+    img.onerror = () => {
+    img.onerror = null;
+    img.src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pData.id}.png`;
+    };
+    img.src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/${pData.id}.gif`;
+
     const cardBody = document.createElement("div");
     cardBody.classList.add("card-body")
     const cardTitle = document.createElement("h5");
@@ -219,23 +208,23 @@ export function renderPokemonRecommendations(){
 
 export function createOrderedRecommendations(){
     const list = document.createElement("ul");
-    list.classList.add("row", "row-cols-1", "row-cols-sm-2", "row-cols-lg-3", "g-3", "list-unstyled");
+    list.classList.add("row", "row-cols-1", "row-cols-sm-2", "row-cols-lg-3", "g-3", "list-unstyled", "recommendation-list");
     pokemonRecommendations(team).then(data => {
         for (const pokemon of Object.values(data)) {
             for (const [pName, pData] of Object.entries(pokemon)){
                 const li = document.createElement("li");
-                li.classList.add("col-auto");
+                li.classList.add("col");
                 const article = document.createElement("article");
-                article.classList.add("card", "text-center");
+                article.classList.add("card", "text-center", "h100");
                 const img = document.createElement("img");
                 img.classList.add("card-img-top");
-                checkForAnimatedSprite(`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/${pData.id}.gif`).then(isValid => {
-                    if (isValid){
-                        img.src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/${pData.id}.gif`
-                    } else {
-                        img.src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pData.id}.png`
-                    }
-                })
+
+                img.onerror = () => {
+                img.onerror = null;
+                img.src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pData.id}.png`;
+                };
+                img.src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/${pData.id}.gif`;
+
                 const cardBody = document.createElement("div");
                 cardBody.classList.add("card-body");
                 const header = document.createElement("h2");
