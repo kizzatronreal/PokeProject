@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Path, HTTPException, Query
+from fastapi import FastAPI, Path, HTTPException, Query, Request
 import type_logic as tl
 from typing import Annotated, TypeAlias
 from fastapi.staticfiles import StaticFiles
@@ -13,6 +13,7 @@ async def lifespan(app: FastAPI):
     create_pokemon_table()
     add_pokemon_to_db()
     create_type_sheet()
+    app.state.all_pokemon_multipliers = tl.create_all_type_dicts()
     yield
 
 app = FastAPI(lifespan=lifespan)
@@ -24,7 +25,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-PokemonName: TypeAlias = Annotated[str, StringConstraints(min_length=1, max_length=23, pattern = r"^[A-Za-z-]+$")]
+PokemonName: TypeAlias = Annotated[str, StringConstraints(min_length=1, max_length=33, pattern = r"^[A-Za-z-]+$")]
+
 
 #helper
 def read_pokemon_multipliers(pokemon_type_info):
@@ -64,16 +66,28 @@ def read_all_pokemon_names():
     return {"names": all_pokemon_names}
 
 @app.get("/api/team/analyze")
-def test_pokemon_teams(names: Annotated[list[PokemonName], Query()]):
-    query_items = {}
+def analyze_pokemon_types(names: Annotated[list[PokemonName], Query()]):
     try:
+        query_items = {}
         add_pokemon_names_to_dict(query_items, names)
-        new_dict = tl.calculate_team_weakness(query_items)
+        team_weaknesses = tl.calculate_team_weakness(query_items)
     except tl.PokemonNotFound as e:
         raise HTTPException(status_code = e.error_code, detail = e.message)
-    query_items["team_weakness"] = new_dict
+    query_items["team_weakness"] = team_weaknesses
     return query_items
 
+@app.get("/api/team/recommendations")
+def read_pokemon_recommendations(names: Annotated[list[PokemonName], Query()], request: Request):
+    try:
+        query_items = {}
+        team = {}
+        add_pokemon_names_to_dict(team, names)
+        team_weaknesses = tl.calculate_team_weakness(team)
+        pokemon_recommendations = tl.get_pokemon_recommendations(team_weaknesses, request.app.state.all_pokemon_multipliers, names)
+    except tl.PokemonNotFound as e:
+        raise HTTPException(status_code = e.error_code, detail = e.message)
+    query_items["recommendations"] = tl.format_pokemon_recommendations(pokemon_recommendations, request.app.state.all_pokemon_multipliers)
+    return query_items
 
 app.mount("/", StaticFiles(directory=str(frontend_path), html=True), name="static")
 

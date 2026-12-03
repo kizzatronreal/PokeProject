@@ -39,9 +39,25 @@ export async function fetchPokemonTeamTypeJson(userPokemonList){
     for (const pokemon of userPokemonList){
         params.append("names", pokemon.name.toLowerCase().trim());
     }
-    console.log(params.toString())
     try {
         const response = await fetch (`/api/team/analyze?${params.toString()}`);
+
+        if (!response.ok) {
+            throw new Error(`HTTP ERROR! Status: ${response.status}`)
+        }
+        return response.json()
+    } catch(error) {
+        console.error("Fetch failed:", error)
+    }
+}
+
+export async function fetchPokemonTeamRecommendations(userPokemonTeam){
+    const params = new URLSearchParams();
+    for (const pokemon of userPokemonTeam){
+        params.append("names", pokemon.name.toLowerCase().trim());
+    }
+    try {
+        const response = await fetch (`/api/team/recommendations?${params.toString()}`);
 
         if (!response.ok) {
             throw new Error(`HTTP ERROR! Status: ${response.status}`)

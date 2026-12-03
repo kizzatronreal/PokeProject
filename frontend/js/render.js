@@ -39,6 +39,15 @@ async function pokemonTeamHandler(pokemonList) {
     }
 }
 
+export async function pokemonRecommendations(userTeam){
+    try {
+        const recommendations = await api.fetchPokemonTeamRecommendations(userTeam);
+        return recommendations;
+    } catch (error) {
+        console.log(error);
+    }
+}
+
 export function createPokemonTypingTable(pData) {
     const table1 = document.createElement("table");
     table1.classList.add("multipliers");
@@ -65,6 +74,7 @@ export function createPokemonTypingTable(pData) {
                     header.classList.add("type-image");
                     const pTypeName = Object.keys(pData.multipliers)[j + count];
                     typeImg.src = `img/${pTypeName}.jpg`;
+                    typeImg.alt = pTypeName;
                     typeImg.classList.add("type-image");
                     header.appendChild(typeImg);
                 }
@@ -81,30 +91,19 @@ export function createPokemonTypingTable(pData) {
     return [table1, table2];
 }
 
-function checkForAnimatedSprite(src){
-    return new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => resolve(true);
-        img.onerror = () => resolve(false);
-
-        img.src = src
-    })
-}
-
-
 
 export function createPokemonCard(pData){
     const card = document.createElement("div");
     card.classList.add("card");
     const img = document.createElement("img");
     img.classList.add("card-img-top");
-    checkForAnimatedSprite(`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/icons/animated/${pData.id}.png`).then(isValid => {
-        if (isValid){
-            img.src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/icons/animated/${pData.id}.png`
-        } else {
-            img.src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pData.id}.png`
-        }
-    })
+
+    img.onerror = () => {
+    img.onerror = null;
+    img.src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pData.id}.png`;
+    };
+    img.src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/${pData.id}.gif`;
+
     const cardBody = document.createElement("div");
     cardBody.classList.add("card-body")
     const cardTitle = document.createElement("h5");
@@ -147,6 +146,8 @@ function breakDownWeakestTeamTyping(teamInfo){
 
 export async function updateTeamAnalysis(){
     if (team.length === 0 || team === undefined) {
+        const container = document.getElementById("team-info");
+        container.replaceChildren();
         return;
     }
     const pokemonTeamData = await pokemonTeamHandler(team);
@@ -186,4 +187,64 @@ export function populateDataList(){
             dataList.append(option);
         }
     })
+}
+
+export function renderPokemonRecommendations(){
+    const container = document.getElementById("recommendations");
+    if (team.length === 0 || team === undefined){
+        container.replaceChildren();
+        return;
+    }
+    container.replaceChildren()
+    const header = document.createElement("h1");
+    header.innerText = "Your Team's Defensive Recommendations";
+    const subHeader = document.createElement("h3");
+    subHeader.innerText = "The lower the score the more value the pokemon has defensively";
+    container.appendChild(header);
+    container.appendChild(subHeader);
+    const list = createOrderedRecommendations();
+    container.appendChild(list);
+}
+
+export function createOrderedRecommendations(){
+    const list = document.createElement("ul");
+    list.classList.add("row", "row-cols-1", "row-cols-sm-2", "row-cols-lg-3", "g-3", "list-unstyled", "recommendation-list");
+    pokemonRecommendations(team).then(data => {
+        for (const pokemon of Object.values(data)) {
+            for (const [pName, pData] of Object.entries(pokemon)){
+                const li = document.createElement("li");
+                li.classList.add("col");
+                const article = document.createElement("article");
+                article.classList.add("card", "text-center", "h100");
+                const img = document.createElement("img");
+                img.classList.add("card-img-top");
+
+                img.onerror = () => {
+                img.onerror = null;
+                img.src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pData.id}.png`;
+                };
+                img.src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/${pData.id}.gif`;
+
+                const cardBody = document.createElement("div");
+                cardBody.classList.add("card-body");
+                const header = document.createElement("h2");
+                header.classList.add("card-title", "h5");
+                header.innerText = pName
+                const displayTypes = document.createElement("span");
+                displayTypes.classList.add("badge", "text-bg-warning");
+                displayTypes.innerText = pData.types;
+                const displayScore = document.createElement("span");
+                displayScore.classList.add("badge", "text-bg-info");
+                displayScore.innerText = `Score: ${pData.score}`;
+                cardBody.appendChild(header);
+                cardBody.appendChild(displayTypes);
+                cardBody.appendChild(displayScore);
+                article.appendChild(img);
+                article.appendChild(cardBody);
+                li.appendChild(article);
+                list.appendChild(li);
+            }
+        }
+    })
+    return list;
 }
