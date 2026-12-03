@@ -36,7 +36,7 @@ def create_type_sheet():
 def create_pokemon_table():
     with closing(sqlite3.connect(db_path)) as conn:
         cur = conn.cursor()
-        cur.execute("CREATE TABLE IF NOT EXISTS pokemon (name TEXT PRIMARY KEY, id INT NOT NULL UNIQUE, type1 TEXT, type2 TEXT, total_base_stat INT)")
+        cur.execute("CREATE TABLE IF NOT EXISTS pokemon (name TEXT PRIMARY KEY, id INT NOT NULL UNIQUE, type1 TEXT, type2 TEXT, total_base_stat INT, is_default BOOLEAN)")
 
 
 def add_pokemon_to_db():
@@ -48,11 +48,12 @@ def add_pokemon_to_db():
                 r["type1"] or None,
                 r["type2"] or None,
                 int(r["total_base_stat"]) if r.get("total_base_stat") else None,
+                int(r["is_default"]) if r.get("is_default") not in (None, "") else None,
             )
             for r in csv.DictReader(f)
         ]
         conn.executemany(
-            "INSERT OR IGNORE INTO pokemon (name, id, type1, type2, total_base_stat) VALUES (?, ?, ?, ?, ?)",
+            "INSERT OR IGNORE INTO pokemon (name, id, type1, type2, total_base_stat, is_default) VALUES (?, ?, ?, ?, ?, ?)",
             rows,
         )
         conn.commit()
