@@ -136,3 +136,9 @@ header {
 #recommendations .badge {
   margin: 0 0.2rem;
 }
+
+#filter-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
