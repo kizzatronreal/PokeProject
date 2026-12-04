@@ -68,6 +68,13 @@ export function createPokemonTypingTable(pData) {
                 if (i === 1) {
                     header.classList.add("effectiveness");
                     const pMultiplier = Object.values(pData.multipliers)[j + count];
+                    if (pMultiplier === 0) {
+                        header.classList.add("text-warning");
+                    } else if (pMultiplier < 1) {
+                        header.classList.add("text-danger");
+                    } else if (pMultiplier > 1) {
+                        header.classList.add("text-success");
+                    }
                     header.innerText = pMultiplier;
                 } else {
                     const typeImg = document.createElement("img");
@@ -246,5 +253,12 @@ export function createOrderedRecommendations(){
             }
         }
     })
+    if (list.children.length === 0) {
+        const noRecommendations = document.createElement("p");
+        noRecommendations.classList.add("text-danger", "mt-2", "mb-0");
+        noRecommendations.setAttribute("role", "alert");
+        noRecommendations.innerText = "No Recommendations Found";
+        return noRecommendations;
+    }
     return list;
 }
