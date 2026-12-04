@@ -23,12 +23,6 @@ def fetch_all_pokemon_from_db():
         cur.execute("SELECT name FROM pokemon")
         return cur.fetchall()
 
-def fetch_pokemon_from_types(type1, type2):
-    with closing(sqlite3.connect(db_path)) as conn:
-        cur = conn.cursor()
-        cur.execute("SELECT name FROM pokemon WHERE (type1 = ? AND type2 = ?) OR (type2 = ? AND type1 = ?)", (type1, type2, type1, type2))
-        return cur.fetchall()
-
 def fetch_all_pokemon_info():
     with closing(sqlite3.connect(db_path)) as conn:
         cur = conn.cursor()
@@ -56,7 +50,7 @@ def get_pokemon(name):
         data = req.json()
         type1, type2 = break_down_typings(get_pokemon_types(data["types"]))
         base_stats = get_base_stats(data["stats"])
-        save_to_pokemon_db(conn, get_pokemon_name_from_json(data), get_pokemon_id_from_json(data), type1, type2, base_stats, data["is_default"])
+        save_to_pokemon_db(conn, data["name"], data["id"], type1, type2, base_stats, data["is_default"])
         return type1, type2
 
 def save_to_pokemon_db(conn, name, id, type1, type2, stats, is_default):
@@ -84,9 +78,6 @@ def get_pokemon_types(pdata):
         output.append(pdata[i]["type"]["name"].lower())
     return output
 
-def get_pokemon_id_from_json(pdata):
-    return pdata["id"]
-
 def get_pokemon_id(pokemon_name):
     with closing(sqlite3.connect(db_path)) as conn:
         cur = conn.cursor()
@@ -94,11 +85,6 @@ def get_pokemon_id(pokemon_name):
         pokemon_id = cur.fetchone()
         return pokemon_id[0]
 
-
-def get_pokemon_name_from_json(pdata):
-    return pdata["name"]
-
-    
 def check_if_types_allowed(types):
     for typ in types:
         if typ not in pokemon_types and typ is not None:
@@ -227,11 +213,3 @@ def format_pokemon_recommendations(recommendations, pokemon_dicts):
     for pokemon, score, base_stats in recommendations:
         new_dict[pokemon] = {"score": score, "id": pokemon_dicts.get(pokemon, {}).get("id", None), "types": pokemon_dicts.get(pokemon, {}).get("types", None), "total_base_stat": base_stats}
     return new_dict
-
-if __name__ == "__main__":
-    test = get_pokemon("squirtle")
-    print(test)
-
-
-    
-
