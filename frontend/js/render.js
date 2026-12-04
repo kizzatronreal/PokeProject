@@ -48,6 +48,12 @@ export async function pokemonRecommendations(userTeam){
     }
 }
 
+const MULTIPLIER_LABELS = {
+    0.5: "½",
+    0.25: "¼",
+    1: ""
+};
+
 export function createPokemonTypingTable(pData) {
     const table1 = document.createElement("table");
     table1.classList.add("multipliers");
@@ -66,24 +72,16 @@ export function createPokemonTypingTable(pData) {
             for (let j = 0; j < 9; j++) {
                 const header = document.createElement("th");
                 if (i === 1) {
-                    header.classList.add("effectiveness");
                     const pMultiplier = Object.values(pData.multipliers)[j + count];
-                    if (pMultiplier === 0) {
-                        header.classList.add("text-warning");
-                    } else if (pMultiplier < 1) {
-                        header.classList.add("text-danger");
-                    } else if (pMultiplier > 1) {
-                        header.classList.add("text-success");
-                    }
-                    header.innerText = pMultiplier;
+                    header.classList.add("effectiveness");
+                    header.dataset.mult = pMultiplier;
+                    header.innerText = MULTIPLIER_LABELS[pMultiplier] ?? pMultiplier;
                 } else {
-                    const typeImg = document.createElement("img");
-                    header.classList.add("type-image");
                     const pTypeName = Object.keys(pData.multipliers)[j + count];
-                    typeImg.src = `img/${pTypeName}.jpg`;
-                    typeImg.alt = pTypeName;
-                    typeImg.classList.add("type-image");
-                    header.appendChild(typeImg);
+                    const badge = document.createElement("span");
+                    badge.classList.add("type-badge", `type-${pTypeName.toLowerCase()}`);
+                    badge.innerText = pTypeName.slice(0, 3).toUpperCase();
+                    header.appendChild(badge);
                 }
                 row.appendChild(header);
             }
