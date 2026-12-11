@@ -2,6 +2,8 @@ import * as render from "./render.js";
 
 const userPokemon = document.getElementById("userpokemon");
 const userPokemonBtn = document.getElementById("userbtn");
+const filterOptions = document.getElementById("choice");
+const filterText = document.getElementById("filter-name");
 
 export let team = [];
 
@@ -11,6 +13,8 @@ userPokemon.addEventListener("keydown", async function(event) {
         const added = await render.pokemonHandler(this.value)
         render.updateTeamAnalysis();
         render.renderPokemonRecommendations();
+        filterOptions.hidden = false;
+        filterText.hidden = false;
     }
 })
 
@@ -20,7 +24,13 @@ userPokemonBtn.addEventListener("click", async function() {
     const test = await render.pokemonRecommendations(team);
     render.updateTeamAnalysis();
     render.renderPokemonRecommendations();
+    filterOptions.hidden = false;
+    filterText.hidden = false;
 });
+
+filterOptions.addEventListener("change", function() {
+    render.filterByType(this.value);
+})
 
 
 export function deleteButton(btn){
